@@ -35,7 +35,8 @@ const validLine = (l) => {
   const p = prod(l?.id);
   return p && (!p.variants || variant(p, l.v)) && (!l.opt || !!p.option) && Number.isInteger(l.qty) && l.qty > 0 && (!p.bonus || l.qty === 1);
 };
-let cart = store.get('cart', []).filter(validLine);
+// the balloon gift is never carried over from a previous visit: win it again on this one
+let cart = store.get('cart', []).filter(validLine).filter((l) => !prod(l.id)?.bonus);
 let profile = { name: '', phone: '', address: '', ...store.get('profile', {}) };
 const notBonus = (l) => !prod(l.id)?.bonus;
 let lastItems = store.get('lastItems', []).filter(validLine).filter(notBonus);
@@ -143,8 +144,9 @@ function renderLines() {
 }
 
 // ---------- balloon gift ----------
+let balloon = null;
 function winBonus() {
-  store.set('bonusWon', true);
+  balloon = null;
   if (!cart.some((l) => prod(l.id).bonus)) { cart.push({ id: 'bonus', qty: 1 }); saveCart(); }
   try { tg?.HapticFeedback?.notificationOccurred('success'); } catch {}
   renderCartBar(); renderLines();
@@ -152,9 +154,10 @@ function winBonus() {
   openSheet($('#gift'));
   confetti();
 }
+// A new balloon on every visit and after every order; the gift lives only until the order is sent.
 function maybeStartBalloon() {
-  if (store.get('bonusWon')) return;
-  startBalloon({
+  if (balloon || cart.some((l) => !notBonus(l))) return;
+  balloon = startBalloon({
     taps: BALLOON_TAPS,
     paused: () => !!openSheetEl || document.hidden,
     onHit: () => haptic('rigid'),
@@ -245,6 +248,7 @@ async function submitOrder(e) {
     $('#doneDemo').hidden = !DEMO;
     renderProducts(); renderCartBar(); renderHello();
     openSheet($('#done'));
+    setTimeout(maybeStartBalloon, 2500); // a fresh balloon for the next order
   } catch (err) {
     console.error(err);
     $('#formErr').textContent = t('error'); $('#formErr').hidden = false;

@@ -103,7 +103,7 @@ assert.ok(sent[0].body.text.includes('Греческий йогурт 🍓 150 �
 assert.ok(sent[0].body.text.includes('Греческий йогурт 🥣 <b>БЕЗ ФРУКТОВ, 200 Г ЙОГУРТА</b> × 2 = 200 ฿'), sent[0].body.text);
 console.log('--- yogurt lines ---\n' + sent[0].body.text.split('\n').filter((l) => l.includes('йогурт')).join('\n'));
 
-// 7. balloon gift: free, once per phone, never alone
+// 7. balloon gift: free, one per order, never alone
 const gift = (phone, ip, extra = [{ id: 'cottage', qty: 1 }]) => call('/api/order', { ip, body: { name: 'G', phone, address: 'a', items: [...extra, { id: 'bonus', qty: 1 }] } });
 assert.equal((await gift('+66 90 000 0001', '9.9.9.1', [])).status, 400, 'gift alone is rejected');
 assert.equal((await call('/api/order', { ip: '9.9.9.1', body: { name: 'G', phone: '+66900000001', address: 'a', items: [{ id: 'cottage', qty: 1 }, { id: 'bonus', qty: 2 }] } })).status, 400, 'only one gift');
@@ -114,10 +114,9 @@ assert.equal(r.status, 200); assert.equal(j.total, 200); assert.equal(j.bonusDro
 assert.ok(sent[0].body.text.includes('🎁 <b>ПОДАРОК</b>: Сметана-топинг в соуснике = 0 ฿'), sent[0].body.text);
 console.log('--- gift notification ---\n' + sent[0].body.text);
 sent.length = 0;
-r = await gift('090-000-0001', '9.9.9.3');   // same number, other format
+r = await gift('090-000-0001', '9.9.9.3');   // same number again: gift can be won on every order
 j = await r.json();
-assert.equal(j.bonusDropped, true, 'second gift for same phone is dropped');
-assert.ok(sent[0].body.text.includes('⚠️ Клиент выиграл подарок'), sent[0].body.text);
-assert.ok(!sent[0].body.text.includes('ПОДАРОК</b>:'));
+assert.equal(j.bonusDropped, false, 'second gift for same phone is allowed');
+assert.ok(sent[0].body.text.includes('ПОДАРОК</b>:'), sent[0].body.text);
 
 console.log('All worker tests passed ✔');

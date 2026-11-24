@@ -64,18 +64,12 @@ async function order(req, env) {
     const opt = !!it.opt;
     return { id: p.id, v: v?.id, opt, qty, price: p.price + (opt ? p.option.price : 0), p, variant: v };
   });
-  // balloon gift: max one, only together with a paid item, once per customer
+  // balloon gift: max one per order, only together with a paid item (can be won on every order)
   const bonusLines = items.filter((i) => i.p.bonus);
   if (bonusLines.length > 1 || bonusLines.some((i) => i.qty !== 1)) throw new HttpError(400, 'bad_items');
   if (!items.some((i) => !i.p.bonus)) throw new HttpError(400, 'bonus_only');
   const phoneNorm = phone.replace(/\D/g, '').slice(-9);
-  let bonusDropped = false;
-  if (bonusLines.length) {
-    const used = await env.DB.prepare(
-      'SELECT COUNT(*) AS n FROM orders WHERE bonus = 1 AND (phone_norm = ? OR (? IS NOT NULL AND tg_id = ?))'
-    ).bind(phoneNorm, user?.id ?? null, user?.id ?? null).first();
-    if (used?.n) { bonusDropped = true; items = items.filter((i) => !i.p.bonus); }
-  }
+  const bonusDropped = false;
   const hasBonus = items.some((i) => i.p.bonus);
   const total = items.reduce((s, i) => s + i.price * i.qty, 0);
 
