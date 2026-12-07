@@ -34,7 +34,7 @@ export const PRODUCTS = [
   {
     id: 'pelmeni',
     price: 300,               // default; a filling may have its own price
-    img: 'img/pelmeni.svg',
+    img: 'img/pelmeni.jpg',
     isNew: true,
     name: { en: 'Pelmeni', ru: 'Пельмени', th: 'เปลเมนี' },
     desc: {
