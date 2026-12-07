@@ -38,9 +38,9 @@ export const PRODUCTS = [
     isNew: true,
     name: { en: 'Pelmeni', ru: 'Пельмени', th: 'เปลเมนี' },
     desc: {
-      en: 'Homemade dumplings · frozen',
-      ru: 'Домашние пельмени · замороженные',
-      th: 'เกี๊ยวรัสเซียโฮมเมด · แช่แข็ง',
+      en: '1 kg · homemade · frozen',
+      ru: '1 кг · домашние · замороженные',
+      th: '1 กก. · โฮมเมด · แช่แข็ง',
     },
     pick: { en: 'Choose the meat', ru: 'Выберите мясо', th: 'เลือกเนื้อ' },
     variants: [
