@@ -32,6 +32,26 @@ export const PRODUCTS = [
     ],
   },
   {
+    id: 'pelmeni',
+    price: 300,               // default; a filling may have its own price
+    img: 'img/pelmeni.svg',
+    isNew: true,
+    name: { en: 'Pelmeni', ru: 'Пельмени', th: 'เปลเมนี' },
+    desc: {
+      en: 'Homemade dumplings · frozen',
+      ru: 'Домашние пельмени · замороженные',
+      th: 'เกี๊ยวรัสเซียโฮมเมด · แช่แข็ง',
+    },
+    pick: { en: 'Choose the meat', ru: 'Выберите мясо', th: 'เลือกเนื้อ' },
+    variants: [
+      { id: 'chicken', price: 300, color: '#f3d27a', name: { en: 'Chicken', ru: 'Курица', th: 'ไก่' } },
+      { id: 'pork', price: 300, color: '#f2a7a0', name: { en: 'Pork', ru: 'Свинина', th: 'หมู' } },
+      { id: 'beef', price: 400, color: '#8b3a2b', name: { en: 'Beef', ru: 'Говядина', th: 'เนื้อวัว' } },
+      { id: 'porkbeef', price: 350, color: '#c0645a', name: { en: 'Pork & beef', ru: 'Свинина + говядина', th: 'หมู + เนื้อวัว' } },
+      { id: 'porkchicken', price: 300, color: '#e8b07a', name: { en: 'Pork & chicken', ru: 'Свинина + курица', th: 'หมู + ไก่' } },
+    ],
+  },
+  {
     id: 'cottage',
     price: 200,
     img: 'img/cottage-cheese.jpg',
@@ -81,8 +101,7 @@ export const PRODUCTS = [
   },
   {
     // Prize from the balloon game. Not shown in the product list, price 0.
-    // The server allows it once per customer (by phone / Telegram account)
-    // and only together with at least one paid item.
+    // The server allows one per order and only together with a paid item.
     id: 'bonus',
     price: 0,
     hidden: true,
@@ -92,6 +111,11 @@ export const PRODUCTS = [
     desc: { en: 'Sour cream topping in a sauce cup', ru: 'Сметана-топинг в соуснике', th: 'ท็อปปิ้งซาวร์ครีมในถ้วยซอส' },
   },
 ];
+
+// Price of one item: the variant's own price if it has one, plus the option if switched on
+export const itemPrice = (p, v, opt) => (v?.price ?? p.price) + (opt && p.option ? p.option.price : 0);
+// true if the product's variants have different prices (then each chip shows its price)
+export const variesInPrice = (p) => !!p.variants && new Set(p.variants.map((v) => v.price ?? p.price)).size > 1;
 
 export const MAX_QTY = 20;
 export const BALLOON_TAPS = 5;

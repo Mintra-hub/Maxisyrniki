@@ -1,4 +1,4 @@
-import { PRODUCTS, MAX_QTY, BALLOON_TAPS } from './catalog.js';
+import { PRODUCTS, MAX_QTY, BALLOON_TAPS, itemPrice, variesInPrice } from './catalog.js';
 import { startBalloon, confetti } from './balloon.js';
 import { STR, LANGS } from './i18n.js';
 import { CONFIG } from './config.js';
@@ -43,7 +43,7 @@ let lastItems = store.get('lastItems', []).filter(validLine).filter(notBonus);
 const selected = {};   // productId -> chosen variant id
 const optSel = {};    // productId -> true if the product's option switch is on
 
-const unitPrice = (l) => { const p = prod(l.id); return p.price + (l.opt && p.option ? p.option.price : 0); };
+const unitPrice = (l) => { const p = prod(l.id); return itemPrice(p, variant(p, l.v), l.opt); };
 const cartCount = () => cart.reduce((s, l) => s + l.qty, 0);
 const cartTotal = () => cart.reduce((s, l) => s + unitPrice(l) * l.qty, 0);
 const saveCart = () => store.set('cart', cart);
@@ -83,10 +83,12 @@ function renderProducts() {
            <span class="cook-t">${p.option.icon}&nbsp;${esc(p.option.name[lang])}${p.option.price ? ` <b>+${money(p.option.price)}</b>` : ''}<small>${opt ? esc(p.option.hint[lang]) : p.option.offIcon + ' ' + esc(p.option.off[lang])}</small></span>
          </button>`
       : '';
+    const priced = variesInPrice(p);
+    const pickLabel = p.pick ? p.pick[lang] : t('chooseFlavor');
     const chips = p.variants
-      ? `<div class="chips" role="radiogroup" aria-label="${esc(t('chooseFlavor'))}">${p.variants.map((v) => {
+      ? `${p.pick ? `<p class="pick">${esc(pickLabel)}</p>` : ''}<div class="chips" role="radiogroup" aria-label="${esc(pickLabel)}">${p.variants.map((v) => {
           const n = countVariant(v.id);
-          return `<button type="button" class="chip${v.id === sel ? ' on' : ''}" data-p="${p.id}" data-v="${v.id}" role="radio" aria-checked="${v.id === sel}"><i style="background:${v.color}"></i>${esc(v.name[lang])}${n ? `<em>${n}</em>` : ''}</button>`;
+          return `<button type="button" class="chip${v.id === sel ? ' on' : ''}" data-p="${p.id}" data-v="${v.id}" role="radio" aria-checked="${v.id === sel}"><i style="background:${v.color}"></i>${esc(v.name[lang])}${priced ? `<span class="cp">${v.price ?? p.price}</span>` : ''}${n ? `<em>${n}</em>` : ''}</button>`;
         }).join('')}</div>`
       : '';
     const pname = esc(p.name[lang]) + (p.variants ? ' · ' + esc(variant(p, sel).name[lang]) : '') + (opt ? ' · ' + esc(p.option.short[lang]) : '');
@@ -105,7 +107,7 @@ function renderProducts() {
         ${chips}
         ${cookToggle}
         <div class="buy">
-          <span class="price">${money(p.price + (opt ? p.option.price : 0))}</span>
+          <span class="price">${money(itemPrice(p, variant(p, sel), opt))}</span>
           ${control}
         </div>
       </div>

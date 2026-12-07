@@ -103,6 +103,20 @@ assert.ok(sent[0].body.text.includes('Греческий йогурт 🍓 100 �
 assert.ok(sent[0].body.text.includes('Греческий йогурт 🥣 <b>БЕЗ ФРУКТОВ, 150 Г ЙОГУРТА</b> × 2 = 200 ฿'), sent[0].body.text);
 console.log('--- yogurt lines ---\n' + sent[0].body.text.split('\n').filter((l) => l.includes('йогурт')).join('\n'));
 
+// 6c. pelmeni: price depends on the chosen meat
+sent.length = 0;
+r = await call('/api/order', { ip: '8.8.8.8', body: { name: 'P', phone: '+66812345671', address: 'a', items: [
+  { id: 'pelmeni', v: 'chicken', qty: 1 }, { id: 'pelmeni', v: 'beef', qty: 2 }, { id: 'pelmeni', v: 'porkbeef', qty: 1 }, { id: 'pelmeni', v: 'porkchicken', qty: 1 }, { id: 'pelmeni', v: 'pork', qty: 1, price: 1 },
+] } });
+j = await r.json();
+assert.equal(r.status, 200, JSON.stringify(j));
+assert.equal(j.total, 300 + 800 + 350 + 300 + 300, 'meat prices');
+assert.ok(sent[0].body.text.includes('Пельмени — Говядина × 2 = 800 ฿'), sent[0].body.text);
+assert.ok(sent[0].body.text.includes('Пельмени — Свинина + говядина × 1 = 350 ฿'), sent[0].body.text);
+assert.equal((await call('/api/order', { ip: '8.8.8.8', body: { name: 'P', phone: '+66812345671', address: 'a', items: [{ id: 'pelmeni', v: 'lamb', qty: 1 }] } })).status, 400, 'unknown meat');
+assert.equal((await call('/api/order', { ip: '8.8.8.8', body: { name: 'P', phone: '+66812345671', address: 'a', items: [{ id: 'pelmeni', qty: 1 }] } })).status, 400, 'meat required');
+console.log('--- pelmeni lines ---\n' + sent[0].body.text.split('\n').filter((l) => l.includes('Пельмени')).join('\n'));
+
 // 7. balloon gift: free, one per order, never alone
 const gift = (phone, ip, extra = [{ id: 'cottage', qty: 1 }]) => call('/api/order', { ip, body: { name: 'G', phone, address: 'a', items: [...extra, { id: 'bonus', qty: 1 }] } });
 assert.equal((await gift('+66 90 000 0001', '9.9.9.1', [])).status, 400, 'gift alone is rejected');

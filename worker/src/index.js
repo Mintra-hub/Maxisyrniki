@@ -4,7 +4,7 @@
 //                       sends notification to the private orders chat
 // Secrets / vars (see wrangler.toml and README):
 //   BOT_TOKEN (secret), ORDERS_CHAT_ID, ALLOWED_ORIGIN, NOTIFY_LANG
-import { PRODUCTS, MAX_QTY } from '../../docs/catalog.js';
+import { PRODUCTS, MAX_QTY, itemPrice } from '../../docs/catalog.js';
 
 const LABELS = {
   ru: { bonus: 'ПОДАРОК', bonusDropped: 'Клиент выиграл подарок, но уже получал его раньше: в заказ не добавлен', order: 'Новый заказ', total: 'Итого', when: 'Когда', comment: 'Комментарий', guest: 'с сайта (гость)', tg: 'через Telegram', write: '💬 Написать клиенту', map: '🗺 Карта', thanks: '✅ Спасибо! Заказ #{id} принят, скоро свяжемся для подтверждения.' },
@@ -62,7 +62,7 @@ async function order(req, env) {
     if (it.opt !== undefined && typeof it.opt !== 'boolean') throw new HttpError(400, 'bad_items');
     if (it.opt && !p.option) throw new HttpError(400, 'bad_items');
     const opt = !!it.opt;
-    return { id: p.id, v: v?.id, opt, qty, price: p.price + (opt ? p.option.price : 0), p, variant: v };
+    return { id: p.id, v: v?.id, opt, qty, price: itemPrice(p, v, opt), p, variant: v };
   });
   // balloon gift: max one per order, only together with a paid item (can be won on every order)
   const bonusLines = items.filter((i) => i.p.bonus);

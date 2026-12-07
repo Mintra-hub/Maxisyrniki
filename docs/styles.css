@@ -49,6 +49,10 @@ img{display:block;max-width:100%}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--brown2);min-height:32px}
 .chip i{width:10px;height:10px;border-radius:50%;flex:none}
 .chip.on{border-color:var(--brown);background:var(--brown);color:#fff}
+.chip .cp{font-weight:600;opacity:.7;font-size:12px}
+.chip .cp::after{content:'\00a0฿'}
+.pick{margin:10px 0 0;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--brown2)}
+.pick + .chips{margin-top:6px}
 .buy{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px}
 .price{font:700 22px var(--head)}
 .add{border:0;background:var(--accent);color:#fff;font:700 15px var(--body);border-radius:999px;padding:0 16px;height:42px;box-shadow:0 3px 0 var(--accent-d);display:inline-flex;align-items:center;gap:6px;transition:transform .08s}
