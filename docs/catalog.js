@@ -66,17 +66,17 @@ export const PRODUCTS = [
     isNew: true,
     name: { en: 'Greek yogurt', ru: 'Греческий йогурт', th: 'กรีกโยเกิร์ต' },
     desc: {
-      en: '200 g portion',
-      ru: 'Порция 200 г',
-      th: 'ขนาด 200 ก.',
+      en: '150 g portion',
+      ru: 'Порция 150 г',
+      th: 'ขนาด 150 ก.',
     },
     option: {
       price: 0,
       icon: '🥣', offIcon: '🍓',
       name: { en: 'No fruits', ru: 'Без фруктов', th: 'ไม่ใส่ผลไม้' },
-      short: { en: 'no fruits, 200 g yogurt', ru: 'без фруктов, 200 г йогурта', th: 'ไม่ใส่ผลไม้ โยเกิร์ต 200 ก.' },
+      short: { en: 'no fruits, 150 g yogurt', ru: 'без фруктов, 150 г йогурта', th: 'ไม่ใส่ผลไม้ โยเกิร์ต 150 ก.' },
       hint: { en: '+50 g yogurt instead of fruits', ru: '+50 г йогурта вместо фруктов', th: 'เพิ่มโยเกิร์ต 50 ก. แทนผลไม้' },
-      off: { en: '150 g yogurt + 50 g fruits', ru: '150 г йогурта + 50 г фруктов', th: 'โยเกิร์ต 150 ก. + ผลไม้ 50 ก.' },
+      off: { en: '100 g yogurt + 50 g fruits', ru: '100 г йогурта + 50 г фруктов', th: 'โยเกิร์ต 100 ก. + ผลไม้ 50 ก.' },
     },
   },
   {
