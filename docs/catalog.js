@@ -102,7 +102,6 @@ export const PRODUCTS = [
     id: 'yogurt',
     price: 100,
     img: 'img/greek-yogurt.jpg',
-    isNew: true,
     name: { en: 'Greek yogurt', ru: 'Греческий йогурт', th: 'กรีกโยเกิร์ต' },
     desc: {
       en: '150 g portion',
