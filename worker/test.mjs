@@ -117,6 +117,19 @@ assert.equal((await call('/api/order', { ip: '8.8.8.8', body: { name: 'P', phone
 assert.equal((await call('/api/order', { ip: '8.8.8.8', body: { name: 'P', phone: '+66812345671', address: 'a', items: [{ id: 'pelmeni', qty: 1 }] } })).status, 400, 'meat required');
 console.log('--- pelmeni lines ---\n' + sent[0].body.text.split('\n').filter((l) => l.includes('Пельмени')).join('\n'));
 
+// 6d. Syrniki Special: 250, filling required, cook option +20
+sent.length = 0;
+r = await call('/api/order', { ip: '8.8.8.9', body: { name: 'S', phone: '+66812345672', address: 'a', items: [
+  { id: 'special', v: 'nutella', qty: 2 }, { id: 'special', v: 'marshmallow', opt: true, qty: 1 }, { id: 'special', v: 'cheese', qty: 1 },
+] } });
+j = await r.json();
+assert.equal(r.status, 200, JSON.stringify(j));
+assert.equal(j.total, 500 + 270 + 250, 'special prices');
+assert.ok(sent[0].body.text.includes('Сырники Special — Нутелла ❄️ замороженные × 2 = 500 ฿'), sent[0].body.text);
+assert.ok(sent[0].body.text.includes('Сырники Special — Маршмеллоу 🔥 <b>ПРИГОТОВИТЬ</b> × 1 = 270 ฿'), sent[0].body.text);
+assert.equal((await call('/api/order', { ip: '8.8.8.9', body: { name: 'S', phone: '+66812345672', address: 'a', items: [{ id: 'special', v: 'mango', qty: 1 }] } })).status, 400, 'special filling must be one of three');
+console.log('--- special lines ---\n' + sent[0].body.text.split('\n').filter((l) => l.includes('Special')).join('\n'));
+
 // 7. balloon gift: free, one per order, never alone
 const gift = (phone, ip, extra = [{ id: 'cottage', qty: 1 }]) => call('/api/order', { ip, body: { name: 'G', phone, address: 'a', items: [...extra, { id: 'bonus', qty: 1 }] } });
 assert.equal((await gift('+66 90 000 0001', '9.9.9.1', [])).status, 400, 'gift alone is rejected');

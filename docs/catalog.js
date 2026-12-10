@@ -3,32 +3,51 @@
 // so a customer can't change prices in the browser.
 // To change a price: edit here, then redeploy both the site (git push) and the worker.
 
+// Syrniki box and the "cook for me" switch, shared by regular and Special syrniki
+const SYRNIKI_BOX = {
+  en: '1 box · 4 pcs × 75 g · frozen',
+  ru: '1 коробка · 4 шт × 75 г · замороженные',
+  th: '1 กล่อง · 4 ชิ้น × 75 ก. · แช่แข็ง',
+};
+// On/off option shown as a switch on the card (price is added per item)
+const COOK = {
+  price: 20,
+  icon: '🔥', offIcon: '❄️',
+  name: { en: 'Cook for me', ru: 'Приготовить', th: 'ทอดให้พร้อมทาน' },
+  short: { en: 'cooked', ru: 'приготовить', th: 'ทอดแล้ว' },
+  hint: { en: 'ready to eat', ru: 'готовые к еде', th: 'พร้อมทาน' },
+  off: { en: 'frozen', ru: 'замороженные', th: 'แช่แข็ง' },
+};
+
 export const PRODUCTS = [
   {
     id: 'syrniki',
     price: 200,
     img: 'img/syrniki.jpg',
     name: { en: 'Syrniki', ru: 'Сырники', th: 'ซีร์นิกิ' },
-    desc: {
-      en: '1 box · 4 pcs × 75 g · frozen',
-      ru: '1 коробка · 4 шт × 75 г · замороженные',
-      th: '1 กล่อง · 4 ชิ้น × 75 ก. · แช่แข็ง',
-    },
-    // On/off option shown as a switch on the card (price is added per item)
-    option: {
-      price: 20,
-      icon: '🔥', offIcon: '❄️',
-      name: { en: 'Cook for me', ru: 'Приготовить', th: 'ทอดให้พร้อมทาน' },
-      short: { en: 'cooked', ru: 'приготовить', th: 'ทอดแล้ว' },
-      hint: { en: 'ready to eat', ru: 'готовые к еде', th: 'พร้อมทาน' },
-      off: { en: 'frozen', ru: 'замороженные', th: 'แช่แข็ง' },
-    },
+    desc: SYRNIKI_BOX,
+    option: COOK,
     variants: [
       { id: 'vanilla', color: '#f3d27a', name: { en: 'Classic', ru: 'Классические', th: 'คลาสสิก' } },
       { id: 'strawberry', color: '#ec6b6b', name: { en: 'Strawberry', ru: 'Клубника', th: 'สตรอว์เบอร์รี' } },
       { id: 'mango', color: '#f5a623', name: { en: 'Mango', ru: 'Манго', th: 'มะม่วง' } },
       { id: 'grape', color: '#9b59b6', name: { en: 'Grape', ru: 'Виноград', th: 'องุ่น' } },
       { id: 'cranberry', color: '#8b1a1a', name: { en: 'Cranberry', ru: 'Клюква', th: 'แครนเบอร์รี' } },
+    ],
+  },
+  {
+    id: 'special',
+    price: 250,
+    img: 'img/syrniki-special.jpg',
+    isNew: true,
+    name: { en: 'Syrniki Special', ru: 'Сырники Special', th: 'ซีร์นิกิ สเปเชียล' },
+    desc: SYRNIKI_BOX,
+    pick: { en: 'Choose the filling', ru: 'Выберите начинку', th: 'เลือกไส้' },
+    option: COOK,
+    variants: [
+      { id: 'cheese', color: '#f3d27a', name: { en: 'Cheese', ru: 'Сыр', th: 'ชีส' } },
+      { id: 'nutella', color: '#6b3a1f', name: { en: 'Nutella', ru: 'Нутелла', th: 'นูเทลล่า' } },
+      { id: 'marshmallow', color: '#f3d9e6', name: { en: 'Marshmallow', ru: 'Маршмеллоу', th: 'มาร์ชเมลโล่' } },
     ],
   },
   {
