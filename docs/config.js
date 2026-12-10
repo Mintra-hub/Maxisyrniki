@@ -13,4 +13,8 @@ export const CONFIG = {
 
   // Your public Telegram channel, e.g. 'https://t.me/maxisyrniki'
   CHANNEL_URL: 'https://t.me/maxisyrniki',
+
+  // New Year decorations (garland, snow, banner):
+  //   'auto' = on from 1 December to 15 January, true = always on, false = off
+  HOLIDAY: 'auto',
 };

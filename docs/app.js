@@ -311,6 +311,15 @@ if (inTg) {
 }
 if (CONFIG.CHANNEL_URL) { const c = $('#channelLink'); c.href = CONFIG.CHANNEL_URL; c.hidden = false; }
 
+// New Year decorations: loaded only in the season (CONFIG.HOLIDAY)
+const holidayOn = () => {
+  const h = CONFIG.HOLIDAY ?? 'auto';
+  if (h !== 'auto') return !!h;
+  const d = new Date(), m = d.getMonth(), day = d.getDate();
+  return m === 11 || (m === 0 && day <= 15);
+};
+if (holidayOn()) import('./holiday.js').then((m) => m.startHoliday()).catch((e) => console.warn('holiday:', e));
+
 renderAll();
 loadMe();
 setTimeout(maybeStartBalloon, 2500); // appears a bit later, not right in the face
