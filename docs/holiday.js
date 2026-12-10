@@ -14,7 +14,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function startHoliday() {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'holiday.css';
+  css.href = 'holiday.css?v=mxhq136a';
   document.head.appendChild(css);
   document.documentElement.classList.add('xmas');
   addGarland();

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
+    "bump": "node tools/bump.mjs",
     "test": "node worker/test.mjs"
   }
 }

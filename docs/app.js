@@ -1,7 +1,7 @@
-import { PRODUCTS, MAX_QTY, BALLOON_TAPS, itemPrice, variesInPrice } from './catalog.js';
-import { startBalloon, confetti } from './balloon.js';
-import { STR, LANGS } from './i18n.js';
-import { CONFIG } from './config.js';
+import { PRODUCTS, MAX_QTY, BALLOON_TAPS, itemPrice, variesInPrice } from './catalog.js?v=mxhq136a';
+import { startBalloon, confetti } from './balloon.js?v=mxhq136a';
+import { STR, LANGS } from './i18n.js?v=mxhq136a';
+import { CONFIG } from './config.js?v=mxhq136a';
 
 const tg = window.Telegram?.WebApp;
 const inTg = !!(tg && tg.initData);
@@ -319,7 +319,7 @@ const holidayOn = () => {
   const d = new Date(), m = d.getMonth(), day = d.getDate();
   return m === 11 || (m === 0 && day <= 15);
 };
-if (holidayOn()) import('./holiday.js').then((m) => m.startHoliday()).catch((e) => console.warn('holiday:', e));
+if (holidayOn()) import('./holiday.js?v=mxhq136a').then((m) => m.startHoliday()).catch((e) => console.warn('holiday:', e));
 
 renderAll();
 loadMe();
