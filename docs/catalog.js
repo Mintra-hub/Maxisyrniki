@@ -108,7 +108,7 @@ export const PRODUCTS = [
     bonus: true,
     img: 'img/sour-cream.jpg',
     name: { en: 'Free bonus', ru: 'Бесплатный бонус', th: 'โบนัสฟรี' },
-    desc: { en: 'Sour cream topping in a sauce cup', ru: 'Сметана-топинг в соуснике', th: 'ท็อปปิ้งซาวร์ครีมในถ้วยซอส' },
+    desc: { en: 'Cream cheese in a sauce cup', ru: 'Крем-чиз в соуснике', th: 'ครีมชีสในถ้วยซอส' },
   },
 ];
 

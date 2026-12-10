@@ -160,6 +160,7 @@ function winBonus() {
 function maybeStartBalloon() {
   if (balloon || cart.some((l) => !notBonus(l))) return;
   balloon = startBalloon({
+    look: holidayOn() ? 'snowflake' : 'balloon',
     taps: BALLOON_TAPS,
     paused: () => !!openSheetEl || document.hidden,
     onHit: () => haptic('rigid'),

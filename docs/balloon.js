@@ -1,16 +1,27 @@
-// A small balloon that slowly drifts over the page.
+const SNOWFLAKE_ARM = '<path d="M28 28V5M28 11l-6-5M28 11l6-5M28 18l-5-4M28 18l5-4"/>';
+const ARMS = [0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a} 28 28)">${SNOWFLAKE_ARM}</g>`).join('');
+const SNOWFLAKE_SVG = `<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#7cc0f2" stroke-width="5.5">${ARMS}</g>
+      <g stroke="#fff" stroke-width="2.6">${ARMS}</g>
+    </g>
+    <circle cx="28" cy="28" r="5" fill="#fff" stroke="#7cc0f2" stroke-width="2"/>
+  </svg>`;
+
+// A small balloon (or, in the holiday season, a snowflake) that slowly drifts over the page.
 // Tap/click -> it dashes away from the finger. After `taps` hits -> onWin().
-export function startBalloon({ taps = 5, onHit, onWin, paused = () => false }) {
+export function startBalloon({ taps = 5, onHit, onWin, paused = () => false, look = 'balloon' }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const W = 52, H = 84;          // balloon box incl. string
+  const snow = look === 'snowflake';
+  const W = snow ? 56 : 52, H = snow ? 56 : 84;   // box incl. the balloon string
   const BASE = reduce ? 14 : 28; // calm drift speed, px/s
   const DASH = 950;              // speed right after a tap, px/s
 
   const el = document.createElement('button');
   el.type = 'button';
-  el.className = 'balloon';
-  el.setAttribute('aria-label', 'Balloon');
-  el.innerHTML = `<svg viewBox="0 0 52 84" width="${W}" height="${H}" aria-hidden="true">
+  el.className = snow ? 'balloon snowflake' : 'balloon';
+  el.setAttribute('aria-label', snow ? 'Snowflake' : 'Balloon');
+  el.innerHTML = snow ? SNOWFLAKE_SVG : `<svg viewBox="0 0 52 84" width="${W}" height="${H}" aria-hidden="true">
     <defs><radialGradient id="bg" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a8f"/><stop offset=".55" stop-color="#ec5a50"/><stop offset="1" stop-color="#c63d37"/></radialGradient></defs>
     <path class="str" d="M26 58 q-5 7 0 13 q5 6 0 13" fill="none" stroke="#9a7461" stroke-width="1.4" stroke-linecap="round"/>
     <path d="M26 2 C40 2 49 13 49 26 C49 42 36 54 26 56 C16 54 3 42 3 26 C3 13 12 2 26 2Z" fill="url(#bg)"/>
@@ -32,7 +43,7 @@ export function startBalloon({ taps = 5, onHit, onWin, paused = () => false }) {
   let y = b.maxY;                               // rises from the bottom
   let ang = -Math.PI / 2 + (Math.random() - 0.5);
   let vx = Math.cos(ang) * BASE, vy = Math.sin(ang) * BASE;
-  let hits = 0, done = false, last = performance.now(), t = 0, squash = 0;
+  let hits = 0, done = false, last = performance.now(), t = 0, squash = 0, spin = 0;
   el.style.transform = `translate3d(${x}px,${y}px,0)`;
 
   function frame(now) {
@@ -56,7 +67,8 @@ export function startBalloon({ taps = 5, onHit, onWin, paused = () => false }) {
       if (y > b.maxY) { y = b.maxY; vy = -Math.abs(vy); }
       squash = Math.max(0, squash - dt * 4);
       const bob = reduce ? 0 : Math.sin(t * 1.8) * 4;
-      const tilt = Math.max(-25, Math.min(25, vx * 0.04)) + (reduce ? 0 : Math.sin(t * 1.3) * 4);
+      spin += dt * (reduce ? 0 : 18 + Math.hypot(vx, vy) * 0.5);   // a snowflake slowly turns, faster after a tap
+      const tilt = snow ? spin % 360 : Math.max(-25, Math.min(25, vx * 0.04)) + (reduce ? 0 : Math.sin(t * 1.3) * 4);
       const sx = 1 + squash * 0.25, sy = 1 - squash * 0.2;
       el.style.transform = `translate3d(${x}px,${y + bob}px,0) rotate(${tilt}deg) scale(${sx},${sy})`;
     }
@@ -71,14 +83,14 @@ export function startBalloon({ taps = 5, onHit, onWin, paused = () => false }) {
     onHit?.(hits);
     if (hits >= taps) {          // last tap: the balloon bursts
       done = true;
-      burst(x + W / 2, y + 26);
+      burst(x + W / 2, y + (snow ? H / 2 : 26));
       el.classList.add('burst');
       setTimeout(() => el.remove(), 250);
       setTimeout(() => onWin?.(), 350);
       return;
     }
     // dash away from the finger, with some randomness
-    const cx = x + W / 2, cy = y + H / 3;
+    const cx = x + W / 2, cy = y + (snow ? H / 2 : H / 3);
     let a = Math.atan2(cy - e.clientY, cx - e.clientX);
     if (!isFinite(a) || (cx === e.clientX && cy === e.clientY)) a = Math.random() * Math.PI * 2;
     a += (Math.random() - 0.5) * 1.2;
@@ -90,14 +102,14 @@ export function startBalloon({ taps = 5, onHit, onWin, paused = () => false }) {
   // "POP!" text + red rubber pieces flying out
   function burst(cx, cy) {
     const word = document.createElement('span');
-    word.className = 'b-bang';
-    word.textContent = 'POP!';
+    word.className = snow ? 'b-bang ice' : 'b-bang';
+    word.textContent = snow ? '✨' : 'POP!';
     word.style.left = cx + 'px'; word.style.top = cy + 'px';
     document.body.appendChild(word);
     setTimeout(() => word.remove(), 800);
     for (let i = 0; i < 12; i++) {
       const s = document.createElement('i');
-      s.className = 'b-shard';
+      s.className = snow ? 'b-shard ice' : 'b-shard';
       const a = (i / 12) * Math.PI * 2 + Math.random() * 0.4, d = 50 + Math.random() * 50;
       s.style.left = cx + 'px'; s.style.top = cy + 'px';
       s.style.setProperty('--dx', Math.cos(a) * d + 'px');
@@ -110,8 +122,8 @@ export function startBalloon({ taps = 5, onHit, onWin, paused = () => false }) {
 
   function pop(px, py) {
     const s = document.createElement('span');
-    s.className = 'b-pop';
-    s.textContent = '♥';
+    s.className = snow ? 'b-pop ice' : 'b-pop';
+    s.textContent = snow ? '❄' : '♥';
     s.style.left = px + 'px'; s.style.top = py + 'px';
     document.body.appendChild(s);
     setTimeout(() => s.remove(), 700);

@@ -125,7 +125,7 @@ sent.length = 0;
 r = await gift('+66 90 000 0001', '9.9.9.2');
 j = await r.json();
 assert.equal(r.status, 200); assert.equal(j.total, 200); assert.equal(j.bonusDropped, false);
-assert.ok(sent[0].body.text.includes('🎁 <b>ПОДАРОК</b>: Сметана-топинг в соуснике = 0 ฿'), sent[0].body.text);
+assert.ok(sent[0].body.text.includes('🎁 <b>ПОДАРОК</b>: Крем-чиз в соуснике = 0 ฿'), sent[0].body.text);
 console.log('--- gift notification ---\n' + sent[0].body.text);
 sent.length = 0;
 r = await gift('090-000-0001', '9.9.9.3');   // same number again: gift can be won on every order

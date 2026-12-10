@@ -5,8 +5,8 @@ export const STR = {
   en: {
     tagline: 'Real cottage cheese pancakes',
     giftTitle: 'Congratulations!',
-    giftText: 'You got a free sour cream topping! 🎁',
-    giftNote: 'A sauce cup of sour cream is already in your cart and comes with your order.',
+    giftText: 'You got free cream cheese! 🎁',
+    giftNote: 'A sauce cup of cream cheese is already in your cart and comes with your order.',
     giftOk: 'Yay!',
     free: 'Free',
     bonusNeedsItem: '🎁 Add any product: your gift comes together with the order',
@@ -52,8 +52,8 @@ export const STR = {
   ru: {
     tagline: 'Настоящие сырники из творога',
     giftTitle: 'Поздравляем!',
-    giftText: 'Вы получили сметанку в подарок! 🎁',
-    giftNote: 'Соусник сметаны-топинга уже в корзине и приедет вместе с заказом.',
+    giftText: 'Вы получили крем-чиз в подарок! 🎁',
+    giftNote: 'Соусник крем-чиза уже в корзине и приедет вместе с заказом.',
     giftOk: 'Ура!',
     free: 'Бесплатно',
     bonusNeedsItem: '🎁 Добавьте любой товар: подарок приедет вместе с заказом',
@@ -99,8 +99,8 @@ export const STR = {
   th: {
     tagline: 'แพนเค้กคอทเทจชีสแท้ โฮมเมด',
     giftTitle: 'ยินดีด้วยค่ะ!',
-    giftText: 'คุณได้รับท็อปปิ้งซาวร์ครีมฟรี! 🎁',
-    giftNote: 'ซาวร์ครีมถ้วยซอสอยู่ในตะกร้าแล้ว จะส่งไปพร้อมคำสั่งซื้อค่ะ',
+    giftText: 'คุณได้รับครีมชีสฟรี! 🎁',
+    giftNote: 'ครีมชีสถ้วยซอสอยู่ในตะกร้าแล้ว จะส่งไปพร้อมคำสั่งซื้อค่ะ',
     giftOk: 'เย้!',
     free: 'ฟรี',
     bonusNeedsItem: '🎁 เพิ่มสินค้าอย่างน้อย 1 ชิ้น ของขวัญจะส่งไปพร้อมคำสั่งซื้อ',

@@ -141,6 +141,11 @@ input.bad,textarea.bad{border-color:var(--accent)}
 .balloon svg{display:block;pointer-events:none}
 .b-pop{position:fixed;z-index:8;color:var(--accent);font-size:22px;pointer-events:none;transform:translate(-50%,-50%);animation:pop .7s ease-out forwards}
 @keyframes pop{to{transform:translate(-50%,-160%) scale(1.6);opacity:0}}
+/* holiday version of the game: a snowflake */
+.balloon.snowflake{width:56px;height:56px;opacity:1;filter:drop-shadow(0 2px 5px rgba(50,110,180,.35))}
+.b-bang.ice{font-size:38px;-webkit-text-stroke:0}
+.b-shard.ice{width:7px;height:7px;border-radius:50%;background:#a9d8fb;box-shadow:0 0 4px #fff}
+.b-pop.ice{color:#5aa9e6}
 .confetti{position:fixed;top:-12px;z-index:30;width:8px;height:13px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}
 #gift{align-items:center;padding:16px}
