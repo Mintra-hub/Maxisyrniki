@@ -2,10 +2,11 @@
 // Santa hat on the logo and holly on the product cards.
 // Loaded only in the holiday season (see CONFIG.HOLIDAY in config.js).
 
+// In December: "happy upcoming holidays"; from 1 January: "Happy New Year"
 const TEXT = {
-  en: { title: 'Happy New Year!', text: 'Syrniki and pelmeni for your holiday table' },
-  ru: { title: 'С Новым годом!', text: 'Сырники и пельмени к праздничному столу' },
-  th: { title: 'สวัสดีปีใหม่!', text: 'ซีร์นิกิและเปลเมนีสำหรับโต๊ะฉลองปีใหม่' },
+  en: { title: 'Happy Holidays!', titleNY: 'Happy New Year!', text: 'Syrniki and pelmeni for your holiday table' },
+  ru: { title: 'С наступающими праздниками!', titleNY: 'С Новым годом!', text: 'Сырники и пельмени к праздничному столу' },
+  th: { title: 'สุขสันต์เทศกาลวันหยุด!', titleNY: 'สวัสดีปีใหม่!', text: 'ซีร์นิกิและเปลเมนีสำหรับโต๊ะฉลองปีใหม่' },
 };
 const BULB_COLORS = ['#ff4b4b', '#ffd23f', '#35d07f', '#4db8ff', '#ff7ad9'];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -84,7 +85,7 @@ function addBanner() {
   const setText = () => {
     const lang = document.documentElement.lang;
     const t = TEXT[lang] || TEXT.en;
-    b.querySelector('h2').textContent = t.title;
+    b.querySelector('h2').textContent = new Date().getMonth() === 0 ? t.titleNY : t.title;
     b.querySelector('p').textContent = t.text;
   };
   setText();
