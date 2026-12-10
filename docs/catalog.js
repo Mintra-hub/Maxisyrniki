@@ -94,7 +94,6 @@ export const PRODUCTS = [
     id: 'sourcream',
     price: 100,
     img: 'img/sour-cream.jpg',
-    isNew: true,
     name: { en: 'Sour cream', ru: 'Сметана', th: 'ซาวร์ครีม' },
     desc: { en: '250 g', ru: '250 г', th: '250 ก.' },
   },
