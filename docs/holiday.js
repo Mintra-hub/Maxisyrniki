@@ -1,5 +1,5 @@
 // New Year decorations: blinking garland, falling snow, festive banner,
-// Santa hat on the logo and holly on the product cards.
+// a hat on the logo and holly on the product cards.
 // Loaded only in the holiday season (see CONFIG.HOLIDAY in config.js).
 
 // In December: "happy upcoming holidays"; from 1 January: "Happy New Year"
@@ -76,7 +76,6 @@ function addBanner() {
     <div class="xm-text"><h2></h2><p></p></div>
     <div class="xm-scene" aria-hidden="true">
       ${tree('xm-tree t1')}${tree('xm-tree t2')}
-      <span class="xm-santa">🎅</span>
       <span class="xm-gift">🎁</span>
     </div>
     <svg class="xm-snow" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C60 6 110 30 170 18 S290 4 340 20 S390 22 400 16 V40 H0Z" fill="#fff"/></svg>`;
