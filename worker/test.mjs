@@ -29,7 +29,11 @@ env.DB = {
 
 // fake Telegram API
 const sent = [];
-globalThis.fetch = async (url, opts) => { sent.push({ url, body: JSON.parse(opts.body) }); return new Response('{"ok":true}'); };
+const calls = [];
+globalThis.fetch = async (url, opts) => {
+  if (String(url).startsWith('https://api.callmebot.com/')) { calls.push(new URL(url)); return new Response('ok'); }
+  sent.push({ url, body: JSON.parse(opts.body) }); return new Response('{"ok":true}');
+};
 
 function makeInitData(user, token = BOT_TOKEN, authDate = Math.floor(Date.now() / 1000)) {
   const p = new URLSearchParams({ auth_date: String(authDate), query_id: 'AAA', user: JSON.stringify(user) });
@@ -145,5 +149,28 @@ r = await gift('090-000-0001', '9.9.9.3');   // same number again: gift can be w
 j = await r.json();
 assert.equal(j.bonusDropped, false, 'second gift for same phone is allowed');
 assert.ok(sent[0].body.text.includes('ПОДАРОК</b>:'), sent[0].body.text);
+
+
+// 8. English notifications + phone call on every order
+assert.equal(calls.length, 0, 'no calls without CALL_USERS');
+env.NOTIFY_LANG = 'en'; env.CALL_USERS = '@shop_owner, +66812345678, bad name';
+sent.length = 0;
+let waited = [];
+r = await worker.fetch(new Request('https://w.dev/api/order', { method: 'POST', headers: { Origin: 'https://shop.example', 'Content-Type': 'application/json', 'CF-Connecting-IP': '7.7.7.7' },
+  body: JSON.stringify({ name: 'E', phone: '+66812345679', address: 'a', items: [{ id: 'special', v: 'nutella', opt: true, qty: 1 }, { id: 'pelmeni', v: 'porkbeef', qty: 1 }, { id: 'bonus', qty: 1 }] }) }), env, { waitUntil: (p) => waited.push(p) });
+j = await r.json();
+assert.equal(r.status, 200, JSON.stringify(j));
+await Promise.all(waited);
+const t = sent[0].body.text;
+assert.ok(t.includes('New order #'), t);
+assert.ok(t.includes('Syrniki Special — Nutella 🔥 <b>COOKED</b> × 1 = 270 ฿'), t);
+assert.ok(t.includes('Pelmeni — Pork &amp; beef × 1 = 350 ฿'), t);
+assert.ok(t.includes('🎁 <b>GIFT</b>: Cream cheese in a sauce cup = 0 ฿'), t);
+assert.ok(t.includes('Total: 620 ฿'), t);
+assert.equal(calls.length, 2, 'one call per valid user');
+assert.deepEqual(calls.map((u) => u.searchParams.get('user')), ['@shop_owner', '+66812345678']);
+assert.ok(calls[0].searchParams.get('text').includes(`New order number ${j.orderId}. Total 620 baht`));
+console.log('--- english notification ---\n' + t);
+delete env.CALL_USERS; env.NOTIFY_LANG = 'ru';
 
 console.log('All worker tests passed ✔');

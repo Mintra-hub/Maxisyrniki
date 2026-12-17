@@ -4,6 +4,8 @@
 //                       sends notification to the private orders chat
 // Secrets / vars (see wrangler.toml and README):
 //   BOT_TOKEN (secret), ORDERS_CHAT_ID, ALLOWED_ORIGIN, NOTIFY_LANG
+//   CALL_USERS (secret, optional): Telegram @usernames to ring on every order,
+//     comma-separated, via CallMeBot (each person starts @CallMeBot_txtbot once)
 import { PRODUCTS, MAX_QTY, itemPrice } from '../../docs/catalog.js';
 
 const LABELS = {
@@ -13,13 +15,13 @@ const LABELS = {
 };
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const cors = corsHeaders(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
     try {
       if (url.pathname === '/api/me' && req.method === 'GET') return json(await me(req, env), 200, cors);
-      if (url.pathname === '/api/order' && req.method === 'POST') return json(await order(req, env), 200, cors);
+      if (url.pathname === '/api/order' && req.method === 'POST') return json(await order(req, env, ctx), 200, cors);
       return json({ ok: false, error: 'not_found' }, 404, cors);
     } catch (e) {
       if (e instanceof HttpError) return json({ ok: false, error: e.message }, e.status, cors);
@@ -38,7 +40,7 @@ async function me(req, env) {
   return { ok: true, profile: profile || null, lastItems: last ? JSON.parse(last.items).map(({ id, v, opt, qty }) => ({ id, ...(v ? { v } : {}), ...(opt ? { opt: true } : {}), qty })) : [] };
 }
 
-async function order(req, env) {
+async function order(req, env, ctx) {
   const initData = req.headers.get('X-Tg-Init-Data');
   const user = initData ? await verifyInitData(initData, env.BOT_TOKEN) : null;
   if (initData && !user) throw new HttpError(401, 'unauthorized');
@@ -127,12 +129,30 @@ async function order(req, env) {
   });
   if (!sent.ok) console.error('notify failed', sent.description);
 
+  // ring the phones so a new order is not missed (in the background, the customer does not wait)
+  const calls = ringPhones(env, `New order number ${orderId}. Total ${total} baht. Please check the orders chat.`);
+  if (ctx?.waitUntil) ctx.waitUntil(calls); else await calls;
+
   // confirmation to the customer (works if they have started the bot)
   if (user) {
     await tgCall(env, 'sendMessage', { chat_id: user.id, text: (LABELS[lang] || LABELS.en).thanks.replace('{id}', orderId) }).catch(() => {});
   }
 
   return { ok: true, orderId, total, bonusDropped };
+}
+
+// ---------- phone call on a new order (CallMeBot Telegram call API) ----------
+export function callUsers(env) {
+  return String(env.CALL_USERS || '').split(',').map((u) => u.trim()).filter((u) => /^(@\w{4,32}|\+\d{8,15})$/.test(u));
+}
+async function ringPhones(env, text) {
+  for (const user of callUsers(env)) {   // one by one: the service handles one call at a time
+    const q = new URLSearchParams({ user, text, lang: 'en-US-Standard-B', rpt: '2', cc: 'no' });
+    try {
+      const r = await fetch(`https://api.callmebot.com/start.php?${q}`);
+      if (!r.ok) console.error('call failed', user, r.status);
+    } catch (e) { console.error('call failed', user, e?.message); }
+  }
 }
 
 // ---------- Telegram Mini App auth ----------
